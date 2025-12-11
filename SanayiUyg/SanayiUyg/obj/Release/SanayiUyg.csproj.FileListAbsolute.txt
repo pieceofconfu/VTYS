@@ -1,0 +1,17 @@
+C:\Users\kaane\OneDrive\Masaüstü\Sanayi Projesi VTYS\SanayiUyg\SanayiUyg\bin\Release\SanayiUyg.exe.config
+C:\Users\kaane\OneDrive\Masaüstü\Sanayi Projesi VTYS\SanayiUyg\SanayiUyg\bin\Release\SanayiUyg.exe
+C:\Users\kaane\OneDrive\Masaüstü\Sanayi Projesi VTYS\SanayiUyg\SanayiUyg\bin\Release\SanayiUyg.pdb
+C:\Users\kaane\OneDrive\Masaüstü\Sanayi Projesi VTYS\SanayiUyg\SanayiUyg\obj\Release\SanayiUyg.csproj.AssemblyReference.cache
+C:\Users\kaane\OneDrive\Masaüstü\Sanayi Projesi VTYS\SanayiUyg\SanayiUyg\obj\Release\SanayiUyg.AracIslem.resources
+C:\Users\kaane\OneDrive\Masaüstü\Sanayi Projesi VTYS\SanayiUyg\SanayiUyg\obj\Release\SanayiUyg.AracKayit.resources
+C:\Users\kaane\OneDrive\Masaüstü\Sanayi Projesi VTYS\SanayiUyg\SanayiUyg\obj\Release\SanayiUyg.FrmFatura.resources
+C:\Users\kaane\OneDrive\Masaüstü\Sanayi Projesi VTYS\SanayiUyg\SanayiUyg\obj\Release\SanayiUyg.FrmHizmet.resources
+C:\Users\kaane\OneDrive\Masaüstü\Sanayi Projesi VTYS\SanayiUyg\SanayiUyg\obj\Release\SanayiUyg.FrmNavigator.resources
+C:\Users\kaane\OneDrive\Masaüstü\Sanayi Projesi VTYS\SanayiUyg\SanayiUyg\obj\Release\SanayiUyg.FrmPersonel.resources
+C:\Users\kaane\OneDrive\Masaüstü\Sanayi Projesi VTYS\SanayiUyg\SanayiUyg\obj\Release\SanayiUyg.FrmStok.resources
+C:\Users\kaane\OneDrive\Masaüstü\Sanayi Projesi VTYS\SanayiUyg\SanayiUyg\obj\Release\SanayiUyg.MusteriEkran.resources
+C:\Users\kaane\OneDrive\Masaüstü\Sanayi Projesi VTYS\SanayiUyg\SanayiUyg\obj\Release\SanayiUyg.Properties.Resources.resources
+C:\Users\kaane\OneDrive\Masaüstü\Sanayi Projesi VTYS\SanayiUyg\SanayiUyg\obj\Release\SanayiUyg.csproj.GenerateResource.cache
+C:\Users\kaane\OneDrive\Masaüstü\Sanayi Projesi VTYS\SanayiUyg\SanayiUyg\obj\Release\SanayiUyg.csproj.CoreCompileInputs.cache
+C:\Users\kaane\OneDrive\Masaüstü\Sanayi Projesi VTYS\SanayiUyg\SanayiUyg\obj\Release\SanayiUyg.exe
+C:\Users\kaane\OneDrive\Masaüstü\Sanayi Projesi VTYS\SanayiUyg\SanayiUyg\obj\Release\SanayiUyg.pdb
