@@ -66,21 +66,18 @@ namespace SanayiUyg
                 try
                 {
                     connect.Open();
-                    // Verileri çekmek için SQL sorgusu
                     string query = "SELECT MusteriID, TC, Ad, Soyad, Telefon, Adres FROM Musteriler";
 
                     SqlDataAdapter da = new SqlDataAdapter(query, connect);
                     DataTable dt = new DataTable();
-                    da.Fill(dt); // Gelen veriyi sanal tabloya (DataTable) doldur
+                    da.Fill(dt);
 
-                    // DataGridView'in veri kaynağını bu sanal tablo yap
                     dgvMusteriler.DataSource = dt;
                 }
                 catch (Exception ex)
                 {
                     MessageBox.Show("Veriler getirilirken hata oluştu: " + ex.Message);
                 }
-                // using bloğu kullandığımız için connect.Close() dememize gerek yok, otomatik kapanır.
             }
         }
 
@@ -98,31 +95,25 @@ namespace SanayiUyg
                 {
                     connect.Open();
 
-                    // MusteriID otomatik artacağı için sorguya dahil ETMİYORUZ.
-                    // Değerleri parametreler (@Ad, @Soyad vs.) üzerinden göndereceğiz.
                     string insertQuery = "INSERT INTO Musteriler (Ad, Soyad, Telefon, Adres, TC) VALUES (@Ad, @Soyad, @Telefon, @Adres, @TC)";
 
                     SqlCommand cmd = new SqlCommand(insertQuery, connect);
 
-                    // Parametreleri text kutularından gelen verilerle dolduruyoruz.
-                    // Trim() fonksiyonu baştaki ve sondaki gereksiz boşlukları siler.
                     cmd.Parameters.AddWithValue("@Ad", txtAd.Text.Trim());
                     cmd.Parameters.AddWithValue("@Soyad", txtSoyad.Text.Trim());
                     cmd.Parameters.AddWithValue("@Telefon", txtTelefon.Text.Trim());
                     cmd.Parameters.AddWithValue("@Adres", txtAdres.Text.Trim());
                     cmd.Parameters.AddWithValue("@TC", txtTC.Text.Trim());
 
-                    // Komutu çalıştır. (ExecuteNonQuery geriye etkilenen satır sayısını döndürür)
                     int result = cmd.ExecuteNonQuery();
 
                     if (result > 0)
                     {
                         MessageBox.Show("Müşteri başarıyla kaydedildi.");
 
-                        // Kayıttan sonra listeyi güncelle
                         MusterileriGetir();
 
-                        // Text kutularını temizle
+                        
                         txtAd.Clear();
                         txtSoyad.Clear();
                         txtTelefon.Clear();
@@ -137,8 +128,6 @@ namespace SanayiUyg
                 }
                 catch (SqlException ex)
                 {
-                    // TC Unique olduğu için, aynı TC girilirse SQL hata verecektir.
-                    // Bu hatayı yakalayıp kullanıcıya düzgün bir mesaj verelim.
                     if (ex.Number == 2627 || ex.Number == 2601) // Unique constraint hatası numaraları
                     {
                         MessageBox.Show("Bu TC Kimlik numarası ile daha önce kayıt yapılmış.");
@@ -163,7 +152,6 @@ namespace SanayiUyg
             txtTelefon.Clear();
             txtAdres.Clear();
 
-            // ID'yi de sıfırlıyoruz ki yanlışlıkla eski seçileni güncellemeyelim
             secilenMusteriID = 0;
         }
 
@@ -173,13 +161,26 @@ namespace SanayiUyg
             {
                 DataGridViewRow row = dgvMusteriler.Rows[e.RowIndex];
 
+                if (row.IsNewRow) return;
+
                 txtTC.Text = row.Cells["TC"].Value.ToString();
                 txtAd.Text = row.Cells["Ad"].Value.ToString();
                 txtSoyad.Text = row.Cells["Soyad"].Value.ToString();
                 txtTelefon.Text = row.Cells["Telefon"].Value.ToString();
                 txtAdres.Text = row.Cells["Adres"].Value.ToString();
 
-                secilenMusteriID = Convert.ToInt32(row.Cells["MusteriID"].Value);
+                object value = row.Cells["MusteriID"].Value;
+
+                if (value != null && value != DBNull.Value)
+                {
+                    secilenMusteriID = Convert.ToInt32(value);
+                }
+                else
+                {
+                    Temizle();
+                    secilenMusteriID = 0;
+                }
+            
 
 
             }
@@ -206,14 +207,14 @@ namespace SanayiUyg
                     cmd.Parameters.AddWithValue("@Telefon", txtTelefon.Text.Trim());
                     cmd.Parameters.AddWithValue("@Adres", txtAdres.Text.Trim());
                     cmd.Parameters.AddWithValue("@TC", txtTC.Text.Trim());
-                    cmd.Parameters.AddWithValue("@id", secilenMusteriID); // Hangi ID güncellenecek
+                    cmd.Parameters.AddWithValue("@id", secilenMusteriID);
 
                     cmd.ExecuteNonQuery();
 
                     MessageBox.Show("Müşteri bilgileri güncellendi.");
 
-                    MusterileriGetir(); // Listeyi yenile
-                    Temizle(); // Kutuları boşalt (Aşağıda bu metodu yazacağız)
+                    MusterileriGetir();
+                    Temizle();
                 }
                 catch (Exception ex)
                 {
@@ -231,7 +232,6 @@ namespace SanayiUyg
                 return;
             }
 
-            // Kullanıcıya onay sorusu
             DialogResult onay = MessageBox.Show("Bu müşteriyi silmek istediğinize emin misiniz?", "Silme Onayı", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
 
             if (onay == DialogResult.Yes)
@@ -255,8 +255,6 @@ namespace SanayiUyg
                     }
                     catch (Exception ex)
                     {
-                        // Eğer bu müşterinin araçları veya faturaları varsa SQL hata verebilir (Foreign Key hatası).
-                        // İleride bunu 'Cascading Delete' ile veya önce araçları silerek çözeceğiz.
                         MessageBox.Show("Silme hatası (Müşterinin geçmiş işlemleri olabilir): " + ex.Message);
                     }
                 }

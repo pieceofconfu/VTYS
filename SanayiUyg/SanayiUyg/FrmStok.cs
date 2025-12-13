@@ -16,6 +16,7 @@ namespace SanayiUyg
     {
         string connectionString = "Server=localhost;Database=SanayiDB;Trusted_Connection=True;TrustServerCertificate=True;";
         SqlConnection baglanti;
+        int secilenParcaID = 0;
 
 
         void Temizle()
@@ -74,7 +75,6 @@ namespace SanayiUyg
 
         private void btnEkle_Click(object sender, EventArgs e)
         {
-            // Boş alan kontrolü
             if (string.IsNullOrEmpty(txtParcaAdi.Text) || string.IsNullOrEmpty(txtStok.Text))
             {
                 MessageBox.Show("Lütfen parça adı ve stok adedini giriniz.");
@@ -84,22 +84,16 @@ namespace SanayiUyg
             try
             {
                 baglanti.Open();
-
-                // 1. ADIM: Bu parça adından içeride var mı kontrol et
                 SqlCommand kontrolKomut = new SqlCommand("SELECT StokAdedi FROM Parcalar WHERE ParcaAdi = @Ad", baglanti);
                 kontrolKomut.Parameters.AddWithValue("@Ad", txtParcaAdi.Text);
-
-                // ExecuteScalar tek bir değer (burada stok adedini) döndürür
                 object sonuc = kontrolKomut.ExecuteScalar();
 
-                if (sonuc != null) // EĞER PARÇA ZATEN VARSA (Sonuç boş değilse)
+                if (sonuc != null)
                 {
-                    // Mevcut stoku al ve yenisiyle topla
                     int eskiStok = Convert.ToInt32(sonuc);
                     int eklenecekStok = int.Parse(txtStok.Text);
                     int yeniToplamStok = eskiStok + eklenecekStok;
 
-                    // Sadece stoku güncelle (Fiyatı da güncellemek istersen SQL'e ekleyebilirsin)
                     SqlCommand guncelleKomut = new SqlCommand("UPDATE Parcalar SET StokAdedi = @YeniStok WHERE ParcaAdi = @Ad", baglanti);
                     guncelleKomut.Parameters.AddWithValue("@YeniStok", yeniToplamStok);
                     guncelleKomut.Parameters.AddWithValue("@Ad", txtParcaAdi.Text);
@@ -107,7 +101,7 @@ namespace SanayiUyg
                     guncelleKomut.ExecuteNonQuery();
                     MessageBox.Show(txtParcaAdi.Text + " zaten vardı, stok üzerine eklendi. Yeni Stok: " + yeniToplamStok);
                 }
-                else // EĞER PARÇA YOKSA (Normal Ekleme İşlemi)
+                else
                 {
                     SqlCommand ekleKomut = new SqlCommand("INSERT INTO Parcalar (ParcaAdi, StokAdedi, BirimFiyat) VALUES (@p1, @p2, @p3)", baglanti);
                     ekleKomut.Parameters.AddWithValue("@p1", txtParcaAdi.Text);
@@ -125,40 +119,46 @@ namespace SanayiUyg
             finally
             {
                 baglanti.Close();
-                Listele(); // Listeyi yenile
-                Temizle(); // Kutuları boşalt (Temizle metodun varsa)
+                Listele();
+                Temizle();
             }
         }
         private void dgvParcalar_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            // Başlığa veya boşluğa tıklanırsa işlem yapma
             if (e.RowIndex < 0) return;
 
-            // Tıklanan satırı al
+
             DataGridViewRow satir = dgvParcalar.Rows[e.RowIndex];
 
-            // Değerleri kutulara doldur (Value?.ToString() kullanımı hücre boşsa hata vermesini engeller)
-            // NOT: Eğer "Cells["ParcaID"]" hata verirse, Cells[0], Cells[1] gibi sıra numarası kullanabilirsin.
-
+            if (satir.IsNewRow) return;
             txtParcaID.Text = satir.Cells["ParcaID"].Value?.ToString();
             txtParcaAdi.Text = satir.Cells["ParcaAdi"].Value?.ToString();
             txtStok.Text = satir.Cells["StokAdedi"].Value?.ToString();
             txtBirimFiyati.Text = satir.Cells["BirimFiyat"].Value?.ToString();
-        }
-        
 
-        // GÜNCELLE BUTONU (Stok Ekleme veya Fiyat Değişimi - UPDATE)
+            object value = satir.Cells["ParcaID"].Value;
+
+            if (value != null && value != DBNull.Value)
+            {
+                 secilenParcaID = Convert.ToInt32(value);
+            }
+            else
+            {
+
+                secilenParcaID = 0;
+            }
+        }
+
         private void btnGuncelle_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrEmpty(txtStok.Text) || string.IsNullOrEmpty(txtBirimFiyati.Text))
             {
                 MessageBox.Show("Lütfen stok ve fiyat alanlarını doldurunuz.");
-                return; // İşlemi durdur
+                return;
             }
             try
             {
                 baglanti.Open();
-                // ID'ye göre bulup Adını, Stoğunu ve Fiyatını güncelliyoruz
                 SqlCommand komut = new SqlCommand("UPDATE Parcalar SET ParcaAdi=@p1, StokAdedi=@p2, BirimFiyat=@p3 WHERE ParcaID=@p4", baglanti);
 
                 komut.Parameters.AddWithValue("@p1", txtParcaAdi.Text);
@@ -180,11 +180,8 @@ namespace SanayiUyg
                 Temizle();
             }
         }
-
-        // SİL BUTONU
         private void btnSil_Click(object sender, EventArgs e)
         {
-            // Kullanıcıya son bir kez soralım
             DialogResult cevap = MessageBox.Show("Bu parçayı silmek istediğinize emin misiniz? \n(Geçmişte kullanılmış parçaları silmek raporları bozabilir!)", "Uyarı", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
 
             if (cevap == DialogResult.Yes)
@@ -210,7 +207,6 @@ namespace SanayiUyg
             }
         }
 
-        // TEMİZLE BUTONU
         private void btnTemizle_Click(object sender, EventArgs e)
         {
             txtParcaID.Text = "";
@@ -219,22 +215,21 @@ namespace SanayiUyg
             txtBirimFiyati.Text = "";
             txtParcaAdi.Focus();
         }
-
-        // BONUS ÖZELLİK: KRİTİK STOK RENKLENDİRME 
-        // (DataGridView'in CellFormatting olayına çift tıkla ve bu kodu yaz)
         private void dgvParcalar_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
-            // Eğer sütun "StokAdedi" ise kontrol et
-            if (dgvParcalar.Columns[e.ColumnIndex].Name == "StokAdedi" && e.Value != null)
+            if (dgvParcalar.Columns[e.ColumnIndex].Name == "StokAdedi" && e.Value != null && e.Value != DBNull.Value)
             {
-                int stokSayisi = int.Parse(e.Value.ToString());
+                int stokSayisi;
 
-                // Stok 10'dan küçükse arka planı Kırmızı, yazıyı Beyaz yap
-                if (stokSayisi < 10)
+
+                if (int.TryParse(e.Value.ToString(), out stokSayisi)) 
                 {
-                    e.CellStyle.BackColor = Color.IndianRed;
-                    e.CellStyle.ForeColor = Color.White;
-                }
+                    if (stokSayisi < 10)
+                    {
+                        e.CellStyle.BackColor = Color.IndianRed;
+                        e.CellStyle.ForeColor = Color.White;
+                    }
+                } 
             }
         }
 

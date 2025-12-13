@@ -105,6 +105,8 @@
             this.dgvGecmis.RowTemplate.Height = 24;
             this.dgvGecmis.Size = new System.Drawing.Size(705, 365);
             this.dgvGecmis.TabIndex = 4;
+            this.dgvGecmis.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvGecmis_CellClick);
+            this.dgvGecmis.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvGecmis_CellContentClick);
             // 
             // label2
             // 

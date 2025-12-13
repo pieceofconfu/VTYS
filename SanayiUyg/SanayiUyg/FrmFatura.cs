@@ -54,7 +54,6 @@ namespace SanayiUyg
             BekleyenIsleriGetir();
             DetaylariVeHesabiGetir();
 
-            // 2. Sekme için tarihleri ayarla (Bu ayın başı ve sonu)
             dtpBaslangic.Value = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
             dtpBitis.Value = DateTime.Now;
 
@@ -102,7 +101,6 @@ namespace SanayiUyg
         {
             using (SqlConnection connect = new SqlConnection(connectionString))
             {
-                // Bu sorgu hem detayları getirir hem de müşteri bilgisini teyit eder
                 string query = @"
             SELECT 
                 d.YapilanIslem AS [Aciklama],
@@ -120,31 +118,26 @@ namespace SanayiUyg
                 DataTable dt = new DataTable();
                 da.Fill(dt);
 
-                // Müşteri ID'yi alıp değişkene atalım (İlk satırdan)
                 if (dt.Rows.Count > 0)
                 {
                     secilenMusteriID = Convert.ToInt32(dt.Rows[0]["MusteriID"]);
                 }
 
-                // Gride sadece görüntülemek istediğimiz kolonları verelim
                 dgvFaturaDetay.DataSource = dt;
 
-                // MüşteriID kolonu ekranda gözükmesin (Gizle)
                 if (dgvFaturaDetay.Columns["MusteriID"] != null)
                     dgvFaturaDetay.Columns["MusteriID"].Visible = false;
 
-                // --- HESAPLAMA KISMI ---
                 araToplam = 0;
                 foreach (DataRow row in dt.Rows)
                 {
                     araToplam += Convert.ToDecimal(row["Toplam"]);
                 }
 
-                kdvTutari = araToplam * 0.20m; // %20 KDV
+                kdvTutari = araToplam * 0.20m;
                 genelToplam = araToplam + kdvTutari;
 
-                // Labellara Yaz
-                lblAraToplam.Text = araToplam.ToString("C2"); // C2: Para birimi formatı
+                lblAraToplam.Text = araToplam.ToString("C2"); 
                 lblKdv.Text = kdvTutari.ToString("C2");
                 lblGenelToplam.Text = genelToplam.ToString("C2");
             }
@@ -153,13 +146,25 @@ namespace SanayiUyg
         private void dgvBekleyenler_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
-            secilenIsEmriID = Convert.ToInt32(dgvBekleyenler.Rows[e.RowIndex].Cells["IsEmriID"].Value);
+            DataGridViewRow row = dgvBekleyenler.Rows[e.RowIndex];
+            if (row.IsNewRow) return;
 
-            // Şimdi detayları getir
+
+            object value = row.Cells["IsEmriID"].Value;
+
+            if (value != null && value != DBNull.Value)
+            {
+                secilenIsEmriID = Convert.ToInt32(value);
+            }
+            else
+            {
+
+                secilenIsEmriID = 0;
+            }
+
+
             DetaylariVeHesabiGetir();
 
-            // Müşteri ID'sini bulmak için ekstra küçük bir sorgu atabiliriz veya gridde gizli tutabiliriz.
-            // Şimdilik SQL içinden halledeceğiz.
         }
 
         private void btnFaturayıKes_Click(object sender, EventArgs e)
@@ -176,7 +181,6 @@ namespace SanayiUyg
                 {
                     connect.Open();
 
-                    // 1. ADIM: FATURAYI KAYDET (INSERT)
                     string insertQuery = @"
                 INSERT INTO Faturalar 
                 (IsEmriID, MusteriID, FaturaTarihi, AraToplam, KdvTutari, GenelToplam, OdemeDurumu)
@@ -186,7 +190,6 @@ namespace SanayiUyg
                     SqlCommand cmdInsert = new SqlCommand(insertQuery, connect);
                     cmdInsert.Parameters.AddWithValue("@emir", secilenIsEmriID);
                     cmdInsert.Parameters.AddWithValue("@musteri", secilenMusteriID);
-                    // Tarihi bir değişkene alalım ki ikisine de aynısını yazalım (Saat farkı olmasın)
                     DateTime islemZamani = DateTime.Now;
                     cmdInsert.Parameters.AddWithValue("@tarih", islemZamani);
                     cmdInsert.Parameters.AddWithValue("@ara", araToplam);
@@ -195,19 +198,15 @@ namespace SanayiUyg
 
                     cmdInsert.ExecuteNonQuery();
 
-                    // --- YENİ EKLENEN KISIM ---
-                    // 2. ADIM: İŞ EMRİNİ KAPAT / ÇIKIŞ TARİHİNİ GÜNCELLE (UPDATE)
                     string updateQuery = "UPDATE IsEmirleri SET CikisTarihi = @cikisTarihi WHERE IsEmriID = @id";
                     SqlCommand cmdUpdate = new SqlCommand(updateQuery, connect);
-                    cmdUpdate.Parameters.AddWithValue("@cikisTarihi", islemZamani); // Fatura tarihiyle aynı an
+                    cmdUpdate.Parameters.AddWithValue("@cikisTarihi", islemZamani); 
                     cmdUpdate.Parameters.AddWithValue("@id", secilenIsEmriID);
 
                     cmdUpdate.ExecuteNonQuery();
-                    // ---------------------------
 
                     MessageBox.Show("Fatura kesildi ve araç servisten çıkış yaptı.");
 
-                    // Ekranı temizle ve listeyi yenile
                     BekleyenIsleriGetir();
                     dgvFaturaDetay.DataSource = null;
                     lblGenelToplam.Text = "0.00 ₺";
@@ -248,7 +247,6 @@ namespace SanayiUyg
 
                     SqlCommand cmd = new SqlCommand(query, connect);
 
-                    // Tarih filtreleri (Saat sorununu aşmak için gün sonunu ayarlıyoruz)
                     cmd.Parameters.AddWithValue("@baslangic", dtpBaslangic.Value.Date);
                     cmd.Parameters.AddWithValue("@bitis", dtpBitis.Value.Date.AddDays(1).AddSeconds(-1));
 
@@ -258,14 +256,12 @@ namespace SanayiUyg
 
                     dgvFaturaListesi.DataSource = dt;
 
-                    // --- EKSTRA: TOPLAM CİRO HESABI ---
                     decimal toplamCiro = 0;
                     foreach (DataRow row in dt.Rows)
                     {
                         toplamCiro += Convert.ToDecimal(row["GenelToplam"]);
                     }
-                    // Eğer lblToplamCiro diye bir label koyduysan:
-                    // lblToplamCiro.Text = "Seçili Tarih Cirosu: " + toplamCiro.ToString("C2");
+
                 }
                 catch (Exception ex)
                 {

@@ -14,9 +14,6 @@ namespace SanayiUyg
     public partial class AracIslem : Form
     {
         string connectionString = "Server=localhost;Database=SanayiDB;Trusted_Connection=True;TrustServerCertificate=True;";
-
-        // SİSTEMİN HAFIZASI
-        // O an hangi araçla ve hangi iş emriyle uğraştığımızı bu değişkenlerde tutacağız.
         string secilenSase = "";
         int secilenIsEmriID = 0;
 
@@ -35,7 +32,6 @@ namespace SanayiUyg
 
             this.rdbParca.CheckedChanged += new EventHandler(this.rdbParca_CheckedChanged);
 
-            // BUNU EKLE: Hizmet butonuna basınca da liste yenilensin
             this.rdbHizmet.CheckedChanged += new EventHandler(this.rdbParca_CheckedChanged);
 
             dgvAraclar.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
@@ -88,14 +84,11 @@ namespace SanayiUyg
             TumAraclariGetir();
             PersonelGetir();
             UrunleriGetir();
-            // Form açılır açılmaz liste dolsun
             TumAraclariGetir();
 
-            // Buton başlangıçta pasif kalsın (Araç seçilmediği için)
             btnYeniIsEmri.Enabled = false;
         }
 
-        // --- 1. BÖLÜM: ARAÇ ARAMA VE LİSTELEME ---
         private void btnBul_Click(object sender, EventArgs e)
         {
             using (SqlConnection connect = new SqlConnection(connectionString))
@@ -103,7 +96,6 @@ namespace SanayiUyg
                 try
                 {
                     connect.Open();
-                    // Kullanıcı plakanın bir kısmını yazsa bile bulsun diye LIKE kullandık
                     string query = @"
                         SELECT a.SaseNumarasi, a.Plaka, (m.Ad + ' ' + m.Soyad) AS Sahip, mo.ModelAdi 
                         FROM Araclar a
@@ -125,21 +117,16 @@ namespace SanayiUyg
             }
         }
 
-        // --- 2. BÖLÜM: ARAÇ SEÇİMİ (SAĞ ÜST GRİD TIKLAMA) ---
         private void dgvAraclar_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex >= 0) // Başlığa tıklanmadıysa
-            {
-                // 1. Seçilen aracın şasesini hafızaya al
+            if (e.RowIndex >= 0)
+            { 
                 secilenSase = dgvAraclar.Rows[e.RowIndex].Cells["SaseNumarasi"].Value.ToString();
 
-                // 2. Bu aracın geçmiş iş emirlerini Sol Alt Gride getir
                 GecmisIsEmirleriniGetir();
 
-                // 3. Yeni kayıt butonunu aktif et
                 btnYeniIsEmri.Enabled = true;
 
-                // 4. Detay gridini temizle (yeni araç seçildi çünkü)
                 dgvDetay.DataSource = null;
             }
         }
@@ -148,7 +135,6 @@ namespace SanayiUyg
         {
             using (SqlConnection connect = new SqlConnection(connectionString))
             {
-                // İş emirlerini tarihe göre tersten sırala (En yeni en üstte)
                 string query = "SELECT IsEmriID, GirisTarihi, AracSikayeti FROM IsEmirleri WHERE SaseNumarasi = @sase ORDER BY GirisTarihi DESC";
                 SqlDataAdapter da = new SqlDataAdapter(query, connect);
                 da.SelectCommand.Parameters.AddWithValue("@sase", secilenSase);
@@ -158,8 +144,6 @@ namespace SanayiUyg
                 dgvGecmis.DataSource = dt;
             }
         }
-
-        // --- 3. BÖLÜM: YENİ İŞ EMRİ OLUŞTURMA (SOL ALT BUTON) ---
         private void btnYeniIsEmri_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrEmpty(secilenSase)) return;
@@ -174,7 +158,6 @@ namespace SanayiUyg
                 try
                 {
                     connect.Open();
-                    // Yeni iş emri oluştur ve oluşan ID'yi anında geri al (SCOPE_IDENTITY)
                     string query = @"
                         INSERT INTO IsEmirleri (SaseNumarasi, GirisTarihi, AracSikayeti) 
                         VALUES (@sase, @tarih, @sikayet);
@@ -185,13 +168,11 @@ namespace SanayiUyg
                     cmd.Parameters.AddWithValue("@tarih", DateTime.Now);
                     cmd.Parameters.AddWithValue("@sikayet", txtSikayet.Text);
 
-                    // ExecuteScalar tek bir değer (ID) döndürür
                     object sonuc = cmd.ExecuteScalar();
                     secilenIsEmriID = Convert.ToInt32(sonuc);
 
                     MessageBox.Show("Yeni iş kaydı açıldı! ID: " + secilenIsEmriID);
 
-                    // Listeyi yenile ki yeni kaydı görelim
                     GecmisIsEmirleriniGetir();
                     txtSikayet.Clear();
                 }
@@ -202,16 +183,24 @@ namespace SanayiUyg
             }
         }
 
-        // --- 4. BÖLÜM: DETAYLARI GÖRME (SOL ALT GRİD TIKLAMA) ---
-        private void 
-            dgvGecmis_CellClick(object sender, DataGridViewCellEventArgs e)
+        private void dgvGecmis_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex >= 0)
             {
-                // Hangi iş emrine tıklandıysa onun ID'sini al
-                secilenIsEmriID = Convert.ToInt32(dgvGecmis.Rows[e.RowIndex].Cells["IsEmriID"].Value);
+                DataGridViewRow row = dgvGecmis .Rows[e.RowIndex];
+                if (row.IsNewRow) return;
+                object value = row.Cells["IsEmriID"].Value;
 
-                // O iş emrinin içindeki parçaları/işçilikleri Sağ Alt Gride getir
+                if (value != null && value != DBNull.Value)
+                {
+                    secilenIsEmriID = Convert.ToInt32(value);
+                }
+                else
+                {
+                    
+                    secilenIsEmriID = 0;
+                }
+
                 DetaylariGetir();
             }
         }
@@ -222,7 +211,6 @@ namespace SanayiUyg
                 try
                 {
                     connect.Open();
-                    // WHERE şartı yok, direkt hepsini (veya en son eklenen 100 taneyi) çekiyoruz.
                     string query = @"
                 SELECT TOP 100
                     a.SaseNumarasi, 
@@ -232,7 +220,7 @@ namespace SanayiUyg
                 FROM Araclar a
                 JOIN Musteriler m ON a.MusteriID = m.MusteriID
                 JOIN Modeller mo ON a.ModelID = mo.ModelID
-                ORDER BY a.SaseNumarasi DESC"; // En son eklenenler üste gelsin diye
+                ORDER BY a.SaseNumarasi DESC";
 
                     SqlDataAdapter da = new SqlDataAdapter(query, connect);
                     DataTable dt = new DataTable();
@@ -251,8 +239,6 @@ namespace SanayiUyg
         {
             using (SqlConnection connect = new SqlConnection(connectionString))
             {
-                // Detay tablosunu Parçalar ve Hizmetler ile birleştirerek okunaklı hale getiriyoruz
-                // ISNULL fonksiyonu: Eğer parça yoksa boşluk göster, hizmet yoksa boşluk göster hatayı engeller.
                 string query = @"
                     SELECT 
                         d.DetayID,
@@ -287,17 +273,14 @@ namespace SanayiUyg
                 cmbPersonel.DataSource = dt;
             }
         }
-
-        // 2. ÜRÜNLERİ GETİR (Radio butona göre değişecek)
         void UrunleriGetir()
         {
             using (SqlConnection connect = new SqlConnection(connectionString))
             {
                 string query = "";
-                string display = ""; // Görünen Ad
-                string value = "";   // Arka plandaki ID
+                string display = "";
+                string value = "";
 
-                // RadioButton kontrolü
                 if (rdbParca.Checked)
                 {
                     // Parçaları getir
@@ -307,7 +290,6 @@ namespace SanayiUyg
                 }
                 else
                 {
-                    // Hizmetleri getir
                     query = "SELECT HizmetID, HizmetAdi, StandartUcret FROM Hizmetler";
                     display = "HizmetAdi";
                     value = "HizmetID";
@@ -316,16 +298,9 @@ namespace SanayiUyg
                 SqlDataAdapter da = new SqlDataAdapter(query, connect);
                 DataTable dt = new DataTable();
                 da.Fill(dt);
-
-                // --- DÜZELTME BURADA ---
-                // Önce eski bağlantıyı koparıyoruz, yoksa "Sütun bulunamadı" hatası verir.
                 cmbUrun.DataSource = null;
-
-                // Sonra hangi sütunları kullanacağını söylüyoruz
                 cmbUrun.DisplayMember = display;
                 cmbUrun.ValueMember = value;
-
-                // En son veriyi veriyoruz
                 cmbUrun.DataSource = dt;
             }
         }
@@ -339,10 +314,8 @@ namespace SanayiUyg
         {
             if (cmbUrun.SelectedValue != null)
             {
-                // Seçilen nesnenin DataRowView olduğunu biliyoruz (DataTable'dan geldiği için)
                 DataRowView drv = (DataRowView)cmbUrun.SelectedItem;
 
-                // Veritabanından çektiğimiz kolon ismine göre fiyatı alıyoruz
                 if (rdbParca.Checked)
                     txtFiyat.Text = drv["BirimFiyat"].ToString();
                 else
@@ -352,7 +325,6 @@ namespace SanayiUyg
 
         private void button1_Click(object sender, EventArgs e)
         {
-            // Kontroller
             if (secilenIsEmriID == 0) { MessageBox.Show("Lütfen önce listeden bir iş emri seçin."); return; }
             if (cmbPersonel.SelectedValue == null) { MessageBox.Show("Personel seçiniz."); return; }
             if (cmbUrun.SelectedValue == null) { MessageBox.Show("Ürün/Hizmet seçiniz."); return; }
@@ -364,20 +336,17 @@ namespace SanayiUyg
                     connect.Open();
                     string insertQuery = "";
 
-                    // Tutar Hesabı: Fiyat * Adet
                     decimal birimFiyat = Convert.ToDecimal(txtFiyat.Text);
                     int adet = (int)numAdet.Value;
                     decimal toplamTutar = birimFiyat * adet;
 
                     if (rdbParca.Checked)
                     {
-                        // PARÇA EKLENİYORSA
                         insertQuery = @"INSERT INTO IslemDetaylari (IsEmriID, PersonelID, ParcaID, Adet, Tutar, YapilanIslem) 
                                 VALUES (@emir, @personel, @parca, @adet, @tutar, @ad)";
                     }
                     else
                     {
-                        // HİZMET EKLENİYORSA
                         insertQuery = @"INSERT INTO IslemDetaylari (IsEmriID, PersonelID, HizmetID, Adet, Tutar, YapilanIslem) 
                                 VALUES (@emir, @personel, @hizmet, @adet, @tutar, @ad)";
                     }
@@ -387,9 +356,8 @@ namespace SanayiUyg
                     cmd.Parameters.AddWithValue("@personel", cmbPersonel.SelectedValue);
                     cmd.Parameters.AddWithValue("@adet", adet);
                     cmd.Parameters.AddWithValue("@tutar", toplamTutar);
-                    cmd.Parameters.AddWithValue("@ad", cmbUrun.Text); // Yapılan işlem adına ürünün adını yazıyoruz
+                    cmd.Parameters.AddWithValue("@ad", cmbUrun.Text);
 
-                    // ID Parametresi (Parça mı Hizmet mi?)
                     if (rdbParca.Checked)
                         cmd.Parameters.AddWithValue("@parca", cmbUrun.SelectedValue);
                     else
@@ -397,7 +365,6 @@ namespace SanayiUyg
 
                     cmd.ExecuteNonQuery();
 
-                    // PARÇA İSE STOKTAN DÜŞ (Opsiyonel ama önerilir)
                     if (rdbParca.Checked)
                     {
                         SqlCommand stokCmd = new SqlCommand("UPDATE Parcalar SET StokAdedi = StokAdedi - @adet WHERE ParcaID = @id", connect);
@@ -408,7 +375,6 @@ namespace SanayiUyg
 
                     MessageBox.Show("İşlem eklendi.");
 
-                    // Alt listeyi yenile ki eklediğimizi görelim
                     DetaylariGetir();
                 }
                 catch (Exception ex)
@@ -424,6 +390,11 @@ namespace SanayiUyg
         }
 
         private void dgvAraclar_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+
+        }
+
+        private void dgvGecmis_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
 
         }

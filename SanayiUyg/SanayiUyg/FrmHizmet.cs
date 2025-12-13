@@ -193,13 +193,31 @@ namespace SanayiUyg
             if (e.RowIndex >= 0)
             {
                 DataGridViewRow row = dgvHizmetler.Rows[e.RowIndex];
+                if (row.IsNewRow) return;
 
                 SecilenHizmetID = Convert.ToInt32(row.Cells["HizmetID"].Value);
                 txtHizmetKodu.Text = row.Cells["HizmetKodu"].Value.ToString();
                 txtHizmetAdi.Text = row.Cells["HizmetAdi"].Value.ToString();
                 txtAciklama.Text = row.Cells["Aciklama"].Value.ToString();
                 txtUcret.Text = row.Cells["StandartUcret"].Value.ToString();
+
+                object value = row.Cells["HizmetID"].Value;
+
+                if (value != null && value != DBNull.Value)
+                {
+                    SecilenHizmetID = Convert.ToInt32(value);
+                }
+                else
+                {
+
+                    SecilenHizmetID = 0;
+                }
             }
+        }
+
+        private void label3_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }

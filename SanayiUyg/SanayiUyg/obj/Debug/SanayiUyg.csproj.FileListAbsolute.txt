@@ -10,9 +10,9 @@ C:\Users\kaane\OneDrive\Masaüstü\Sanayi Projesi VTYS\SanayiUyg\SanayiUyg\obj\D
 C:\Users\kaane\OneDrive\Masaüstü\Sanayi Projesi VTYS\SanayiUyg\SanayiUyg\obj\Debug\SanayiUyg.csproj.CoreCompileInputs.cache
 C:\Users\kaane\OneDrive\Masaüstü\Sanayi Projesi VTYS\SanayiUyg\SanayiUyg\obj\Debug\SanayiUyg.exe
 C:\Users\kaane\OneDrive\Masaüstü\Sanayi Projesi VTYS\SanayiUyg\SanayiUyg\obj\Debug\SanayiUyg.pdb
-C:\Users\kaane\OneDrive\Masaüstü\Sanayi Projesi VTYS\SanayiUyg\SanayiUyg\obj\Debug\SanayiUyg.exe.config
 C:\Users\kaane\OneDrive\Masaüstü\Sanayi Projesi VTYS\SanayiUyg\SanayiUyg\obj\Debug\SanayiUyg.FrmNavigator.resources
 C:\Users\kaane\OneDrive\Masaüstü\Sanayi Projesi VTYS\SanayiUyg\SanayiUyg\obj\Debug\SanayiUyg.FrmStok.resources
 C:\Users\kaane\OneDrive\Masaüstü\Sanayi Projesi VTYS\SanayiUyg\SanayiUyg\obj\Debug\SanayiUyg.FrmHizmet.resources
 C:\Users\kaane\OneDrive\Masaüstü\Sanayi Projesi VTYS\SanayiUyg\SanayiUyg\obj\Debug\SanayiUyg.FrmFatura.resources
 C:\Users\kaane\OneDrive\Masaüstü\Sanayi Projesi VTYS\SanayiUyg\SanayiUyg\obj\Debug\SanayiUyg.FrmPersonel.resources
+C:\Users\kaane\OneDrive\Masaüstü\Sanayi Projesi VTYS\SanayiUyg\SanayiUyg\obj\Debug\SanayiUyg.exe.config

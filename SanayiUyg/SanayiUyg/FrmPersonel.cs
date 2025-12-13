@@ -8,16 +8,12 @@ namespace SanayiUyg
     public partial class FrmPersonel : Form
     {
         string connectionString = "Server=localhost;Database=SanayiDB;Trusted_Connection=True;TrustServerCertificate=True;";
-
-        // Seçilen personelin ID'sini tutmak için değişken
         int secilenPersonelID = 0;
 
         public FrmPersonel()
         {
             InitializeComponent();
         }
-
-        // --- LİSTELEME METODU ---
         void PersonelListele()
         {
             using (SqlConnection connect = new SqlConnection(connectionString))
@@ -42,7 +38,6 @@ namespace SanayiUyg
         {
             PersonelListele();
 
-            // Grid ayarı (Tüm alanı kaplasın)
             dgvPersonel.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvPersonel.SelectionMode = DataGridViewSelectionMode.FullRowSelect;    
             dgvPersonel.ReadOnly = true;
@@ -50,7 +45,6 @@ namespace SanayiUyg
             dgvPersonel.AllowUserToResizeRows = false;
             dgvPersonel.AllowUserToResizeColumns = false;
 
-            // Tasarım sınıfını kullanıyorsan:
             UITasarim.GridStilVer(dgvPersonel);
             UITasarim.StilVerYesil(btnEkle);
             UITasarim.StilVer(btnGuncelle);
@@ -58,8 +52,6 @@ namespace SanayiUyg
             UITasarim.StilVerYesil(btnTemizle);
             UITasarim.FormStilVer(this);
         }
-
-        // --- EKLEME (INSERT) ---
         private void btnEkle_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrEmpty(txtAdSoyad.Text))
@@ -75,7 +67,7 @@ namespace SanayiUyg
                     connect.Open();
                     SqlCommand cmd = new SqlCommand("INSERT INTO Personel (AdSoyad, Unvan) VALUES (@ad, @unvan)", connect);
                     cmd.Parameters.AddWithValue("@ad", txtAdSoyad.Text);
-                    cmd.Parameters.AddWithValue("@unvan", txtUnvan.Text); // Örn: Usta, Kalfa
+                    cmd.Parameters.AddWithValue("@unvan", txtUnvan.Text);
 
                     cmd.ExecuteNonQuery();
                     MessageBox.Show("Personel eklendi.");
@@ -90,7 +82,6 @@ namespace SanayiUyg
             }
         }
 
-        // --- GÜNCELLEME (UPDATE) ---
         private void btnGuncelle_Click(object sender, EventArgs e)
         {
             if (secilenPersonelID == 0)
@@ -121,8 +112,6 @@ namespace SanayiUyg
                 }
             }
         }
-
-        // --- SİLME (DELETE) ---
         private void btnSil_Click(object sender, EventArgs e)
         {
             if (secilenPersonelID == 0)
@@ -149,31 +138,39 @@ namespace SanayiUyg
                     }
                     catch (Exception ex)
                     {
-                        // Eğer personel geçmişte işlem yaptıysa SQL Foreign Key hatası verir
                         MessageBox.Show("Bu personel geçmiş iş emirlerinde kayıtlı olduğu için silinemez! Ancak bilgilerini güncelleyebilirsiniz.\n\nHata: " + ex.Message);
                     }
                 }
             }
         }
-
-        // --- GRID TIKLAMA (VERİLERİ KUTULARA DOLDURMA) ---
         private void dgvPersonel_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex >= 0)
             {
                 DataGridViewRow row = dgvPersonel.Rows[e.RowIndex];
+                if (row.IsNewRow) return;
+                {
+                    
+                }
 
-                // ID'yi değişkene al
                 secilenPersonelID = Convert.ToInt32(row.Cells["PersonelID"].Value);
-
-                // Kutuları doldur
                 txtPersonelID.Text = row.Cells["PersonelID"].Value.ToString();
                 txtAdSoyad.Text = row.Cells["AdSoyad"].Value.ToString();
                 txtUnvan.Text = row.Cells["Unvan"].Value.ToString();
+
+                object value = row.Cells["PersonelID"].Value;
+
+                if (value != null && value != DBNull.Value)
+                {
+                    secilenPersonelID = Convert.ToInt32(value);
+                }
+                else
+                {
+
+                    secilenPersonelID = 0;
+                }
             }
         }
-
-        // --- TEMİZLEME ---
         private void btnTemizle_Click(object sender, EventArgs e)
         {
             Temizle();

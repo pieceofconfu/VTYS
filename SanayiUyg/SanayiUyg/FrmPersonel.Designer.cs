@@ -122,7 +122,7 @@ namespace SanayiUyg
             // label1
             // 
             this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(938, 122);
+            this.label1.Location = new System.Drawing.Point(919, 122);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(70, 16);
             this.label1.TabIndex = 9;
@@ -131,7 +131,7 @@ namespace SanayiUyg
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(956, 177);
+            this.label2.Location = new System.Drawing.Point(937, 177);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(52, 16);
             this.label2.TabIndex = 10;
@@ -140,7 +140,7 @@ namespace SanayiUyg
             // label3
             // 
             this.label3.AutoSize = true;
-            this.label3.Location = new System.Drawing.Point(928, 64);
+            this.label3.Location = new System.Drawing.Point(909, 64);
             this.label3.Name = "label3";
             this.label3.Size = new System.Drawing.Size(80, 16);
             this.label3.TabIndex = 11;
